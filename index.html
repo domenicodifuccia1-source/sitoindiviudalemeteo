@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Meteo Completo</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
+
+body{
+    min-height:100vh;
+    background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    color:white;
+    padding:20px;
+}
+
+.container{
+    width:100%;
+    max-width:450px;
+    background:rgba(255,255,255,0.1);
+    backdrop-filter:blur(15px);
+    border-radius:20px;
+    padding:25px;
+    box-shadow:0 0 20px rgba(0,0,0,0.3);
+}
+
+.title{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+.search-box{
+    display:flex;
+    gap:10px;
+    margin-bottom:20px;
+}
+
+.search-box input{
+    flex:1;
+    padding:12px;
+    border:none;
+    border-radius:10px;
+    outline:none;
+    font-size:16px;
+}
+
+.search-box button{
+    padding:12px 15px;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    background:white;
+    font-weight:bold;
+    color:#203a43;
+    transition:0.3s;
+}
+
+.search-box button:hover{
+    background:#d6eaff;
+}
+
+.weather{
+    display:none;
+}
+
+.main-info{
+    text-align:center;
+}
+
+.weather img{
+    width:120px;
+}
+
+.temp{
+    font-size:55px;
+    font-weight:bold;
+}
+
+.city{
+    font-size:30px;
+    margin-top:5px;
+}
+
+.description{
+    margin-top:10px;
+    font-size:20px;
+    text-transform:capitalize;
+}
+
+.info-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:15px;
+    margin-top:25px;
+}
+
+.box{
+    background:rgba(255,255,255,0.12);
+    padding:15px;
+    border-radius:15px;
+    text-align:center;
+}
+
+.box h3{
+    margin-bottom:10px;
+    font-size:17px;
+}
+
+.error{
+    display:none;
+    text-align:center;
+    margin-top:10px;
+    color:#ffb3b3;
+}
+
+</style>
+</head>
+<body>
+
+<div class="container">
+
+    <h1 class="title">🌦 Meteo Completo</h1>
+
+    <div class="search-box">
+        <input type="text" id="cityInput" placeholder="Scrivi una città">
+        <button onclick="getWeather()">Cerca</button>
+    </div>
+
+    <div class="error" id="error">
+        Città non trovata
+    </div>
+
+    <div class="weather" id="weather">
+
+        <div class="main-info">
+            <img id="icon" src="" alt="">
+            <div class="temp" id="temp">0°C</div>
+            <div class="city" id="city">Napoli</div>
+            <div class="description" id="description">Sereno</div>
+        </div>
+
+        <div class="info-grid">
+
+            <div class="box">
+                <h3>💧 Umidità</h3>
+                <p id="humidity">0%</p>
+            </div>
+
+            <div class="box">
+                <h3>🌬 Vento</h3>
+                <p id="wind">0 km/h</p>
+            </div>
+
+            <div class="box">
+                <h3>🌡 Percepita</h3>
+                <p id="feels">0°C</p>
+            </div>
+
+            <div class="box">
+                <h3>☁ Nuvole</h3>
+                <p id="clouds">0%</p>
+            </div>
+
+            <div class="box">
+                <h3>🌧 Pioggia</h3>
+                <p id="rain">0 mm</p>
+            </div>
+
+            <div class="box">
+                <h3>🔽 Pressione</h3>
+                <p id="pressure">0 hPa</p>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+const apiKey = "8f0ec5b19d8025926582fa58d38923dd";
+
+async function getWeather(){
+
+    const city = document.getElementById("cityInput").value;
+
+    if(city === ""){
+        return;
+    }
+
+    const url =
+    `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric&lang=it`;
+
+    const response = await fetch(url);
+    const data = await response.json();
+
+    if(data.cod == "404"){
+
+        document.getElementById("error").style.display = "block";
+        document.getElementById("weather").style.display = "none";
+
+        return;
+    }
+
+    document.getElementById("error").style.display = "none";
+    document.getElementById("weather").style.display = "block";
+
+    document.getElementById("temp").innerHTML =
+    Math.round(data.main.temp) + "°C";
+
+    document.getElementById("city").innerHTML =
+    data.name;
+
+    document.getElementById("description").innerHTML =
+    data.weather[0].description;
+
+    document.getElementById("humidity").innerHTML =
+    data.main.humidity + "%";
+
+    document.getElementById("wind").innerHTML =
+    data.wind.speed + " km/h";
+
+    document.getElementById("feels").innerHTML =
+    Math.round(data.main.feels_like) + "°C";
+
+    document.getElementById("clouds").innerHTML =
+    data.clouds.all + "%";
+
+    document.getElementById("pressure").innerHTML =
+    data.main.pressure + " hPa";
+
+    if(data.rain && data.rain["1h"]){
+        document.getElementById("rain").innerHTML =
+        data.rain["1h"] + " mm";
+    } else {
+        document.getElementById("rain").innerHTML =
+        "0 mm";
+    }
+
+    const icon = data.weather[0].icon;
+
+    document.getElementById("icon").src =
+    `https://openweathermap.org/img/wn/${icon}@4x.png`;
+
+}
+
+</script>
+
+</body>
+</html>
